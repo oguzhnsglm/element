@@ -1,0 +1,28 @@
+﻿const ELEMENTS = [
+  { symbol: 'H', nameTR: 'Hidrojen', atomicNumber: 1 },
+  { symbol: 'He', nameTR: 'Helyum', atomicNumber: 2 },
+  { symbol: 'Li', nameTR: 'Lityum', atomicNumber: 3 },
+  { symbol: 'Be', nameTR: 'Berilyum', atomicNumber: 4 },
+  { symbol: 'B', nameTR: 'Bor', atomicNumber: 5 },
+  { symbol: 'C', nameTR: 'Karbon', atomicNumber: 6 },
+  { symbol: 'N', nameTR: 'Azot', atomicNumber: 7 },
+  { symbol: 'O', nameTR: 'Oksijen', atomicNumber: 8 },
+  { symbol: 'F', nameTR: 'Flor', atomicNumber: 9 },
+  { symbol: 'Ne', nameTR: 'Neon', atomicNumber: 10 },
+  { symbol: 'Na', nameTR: 'Sodyum', atomicNumber: 11 },
+  { symbol: 'Mg', nameTR: 'Magnezyum', atomicNumber: 12 },
+  { symbol: 'Al', nameTR: 'Alüminyum', atomicNumber: 13 },
+  { symbol: 'Si', nameTR: 'Silisyum', atomicNumber: 14 },
+  { symbol: 'P', nameTR: 'Fosfor', atomicNumber: 15 },
+  { symbol: 'S', nameTR: 'Kükürt', atomicNumber: 16 },
+  { symbol: 'Cl', nameTR: 'Klor', atomicNumber: 17 },
+  { symbol: 'Ar', nameTR: 'Argon', atomicNumber: 18 },
+  { symbol: 'K', nameTR: 'Potasyum', atomicNumber: 19 },
+  { symbol: 'Ca', nameTR: 'Kalsiyum', atomicNumber: 20 },
+  { symbol: 'Fe', nameTR: 'Demir', atomicNumber: 26 },
+  { symbol: 'Cu', nameTR: 'Bakır', atomicNumber: 29 },
+  { symbol: 'Zn', nameTR: 'Çinko', atomicNumber: 30 },
+  { symbol: 'Ag', nameTR: 'Gümüş', atomicNumber: 47 },
+  { symbol: 'Au', nameTR: 'Altın', atomicNumber: 79 }
+];
+export default ELEMENTS;
