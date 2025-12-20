@@ -1,26 +1,26 @@
-﻿export const THEME = {
+export const THEME = {
   colors: {
-    background: '#dfe8ff',
-    surface: '#eff3ff',
-    card: '#ffffff',
-    cardAlt: '#eef5ff',
-    primary: '#4054ff',
-    primaryDark: '#1b2fbf',
-    accent: '#ffb347',
-    accentSoft: '#ffe0b2',
+    background: '#0b0f16',
+    surface: '#111725',
+    card: '#161c2a',
+    cardAlt: '#1b2233',
+    primary: '#7dd3fc',
+    primaryDark: '#38bdf8',
+    accent: '#c084fc',
+    accentSoft: '#2b2140',
     neon: '#5bffb2',
     plasma: '#b388ff',
-    text: '#0f172a',
+    text: '#e7ecf8',
     textLight: '#f8fbff',
-    muted: '#5c6c8c',
-    border: '#c9d4f6',
-    success: '#0a9c68',
-    danger: '#e04b5a'
+    muted: '#9aa6bf',
+    border: '#233047',
+    success: '#22c55e',
+    danger: '#ef4444'
   },
   gradients: {
-    aurora: ['#dfe8ff', '#f9e6ff'],
-    plasma: ['#4054ff', '#b388ff'],
-    accent: ['#ffb347', '#ffd37a']
+    aurora: ['#0b0f16', '#111725'],
+    plasma: ['#7dd3fc', '#c084fc'],
+    accent: ['#7dd3fc', '#38bdf8']
   },
   spacing: value => value * 8,
   radius: 18,
@@ -33,10 +33,10 @@
     micro: 12
   },
   shadow: {
-    color: '#0f172a',
-    opacity: 0.1,
-    radius: 18,
-    offset: { width: 0, height: 8 }
+    color: '#000',
+    opacity: 0.25,
+    radius: 24,
+    offset: { width: 0, height: 10 }
   }
 };
 
