@@ -1,18 +1,34 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, Pressable } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, Pressable, ImageBackground, Dimensions, StatusBar, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { LinearGradient } from 'expo-linear-gradient'; // Expo kullanıyorsan
+import { BlurView } from 'expo-blur'; // Expo kullanıyorsan
 import SidebarNav from '../components/SidebarNav';
 import NowPlayingBar from '../components/NowPlayingBar';
 import type { RootStackParamList } from '../navigation/types';
 import type { Subject } from '../games/types';
-import THEME from '../theme';
 import { games, getGamesBySubject } from '../games/registry';
 
-const SUBJECTS: { subject: Subject; title: string; tag: string; color: string }[] = [
-  { subject: 'chemistry', title: 'Kimya', tag: '🧪 Reaksiyonlar', color: '#8b5cf6' },
-  { subject: 'physics', title: 'Fizik', tag: '⚡ Hareket', color: '#22c55e' },
-  { subject: 'math', title: 'Matematik', tag: '📐 Mantık', color: '#f59e0b' }
+// --- THEME OVERRIDE (Açık ve Tatlı Renkler) ---
+const COLORS = {
+  bg: '#F3F6F8', // Çok hafif gri-mavi arka plan
+  surface: '#FFFFFF',
+  primary: '#2563EB', // Canlı Mavi
+  primarySoft: '#DBEAFE',
+  text: '#1E293B',
+  textSoft: '#64748B',
+  accent: '#F59E0B',
+  cardBorder: 'rgba(255,255,255,0.6)',
+  shadow: 'rgba(148, 163, 184, 0.15)'
+};
+
+const { width } = Dimensions.get('window');
+
+const SUBJECTS: { subject: Subject; title: string; subtitle: string; color: string; gradient: [string, string] }[] = [
+  { subject: 'chemistry', title: 'Kimya', subtitle: 'Reaksiyonlar & Atomlar', color: '#8B5CF6', gradient: ['#F3E8FF', '#E9D5FF'] },
+  { subject: 'physics', title: 'Fizik', subtitle: 'Kuvvet & Hareket', color: '#10B981', gradient: ['#D1FAE5', '#A7F3D0'] },
+  { subject: 'math', title: 'Matematik', subtitle: 'Mantık & Sayılar', color: '#F59E0B', gradient: ['#FEF3C7', '#FDE68A'] }
 ];
 
 const HomeScreen: React.FC = () => {
@@ -22,7 +38,6 @@ const HomeScreen: React.FC = () => {
   const featured = games[0];
   const chemistryGames = useMemo(() => getGamesBySubject('chemistry'), []);
   const physicsGames = useMemo(() => getGamesBySubject('physics'), []);
-  const mathGames = useMemo(() => getGamesBySubject('math'), []);
 
   const openSubject = (subject: Subject) => {
     setActiveNav(subject);
@@ -33,89 +48,111 @@ const HomeScreen: React.FC = () => {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.backgroundGrid}>
-        {Array.from({ length: 14 }).map((_, i) => (
-          <View key={i} style={styles.bgSquare} />
-        ))}
-      </View>
-      <View style={styles.topBar}>
-        <Text style={styles.logo}>STEM Play</Text>
-        <View style={styles.search}>
-          <TextInput placeholder="Ne oynamak istiyorsun?" placeholderTextColor="#6b7280" style={styles.searchInput} />
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.bg} />
+      
+      {/* Üst Header (Sabit ve Şeffaf) */}
+      <View style={styles.header}>
+        <View style={styles.headerTop}>
+          <Text style={styles.logo}>STEM<Text style={{color: COLORS.primary}}>Play</Text></Text>
+          <View style={styles.headerActions}>
+            <Pressable style={styles.iconBtn}><Text style={styles.iconTxt}>🔔</Text></Pressable>
+            <Pressable style={styles.avatarBtn}><Text style={styles.avatarTxt}>👨‍🎓</Text></Pressable>
+          </View>
         </View>
-        <View style={styles.topActions}>
-          <Pressable style={styles.iconBtn}><Text style={styles.iconTxt}>🔔</Text></Pressable>
-          <Pressable style={styles.iconBtn}><Text style={styles.iconTxt}>👤</Text></Pressable>
+        <View style={styles.searchContainer}>
+           <Text style={styles.searchIcon}>🔍</Text>
+           <TextInput 
+              placeholder="Ders, oyun veya konu ara..." 
+              placeholderTextColor="#94A3B8" 
+              style={styles.searchInput} 
+           />
         </View>
       </View>
 
-      <View style={styles.mainRow}>
-        <SidebarNav
-          active={activeNav}
-          onSelect={id => {
-            setActiveNav(id);
-            if (id === 'home') return;
-            if (id === 'progress') navigation.navigate('Tabs', { screen: 'Progress' } as any);
-            else if (id === 'settings') navigation.navigate('Tabs', { screen: 'Settings' } as any);
-            else navigation.navigate('SubjectHub', { subject: id as Subject });
-          }}
-        />
+      <ScrollView 
+        style={styles.content} 
+        contentContainerStyle={{ paddingBottom: 100, paddingTop: 16 }}
+        showsVerticalScrollIndicator={false}
+      >
+        
+        {/* HERO SECTION (Battlefield/EA Tarzı Büyük Görsel) */}
+        <Pressable onPress={() => openGame(featured.id)} style={styles.heroContainer}>
+            {/* Arka plan görseli yerine gradient kullanıyoruz şimdilik, buraya ImageBackground gelebilir */}
+            <LinearGradient colors={['#3B82F6', '#1E40AF']} style={styles.heroBackground} start={{x:0, y:0}} end={{x:1, y:1}}>
+               <View style={styles.heroOverlay}>
+                  <View style={styles.heroBadge}>
+                    <Text style={styles.heroBadgeText}>HAFTANIN OYUNU</Text>
+                  </View>
+                  <Text style={styles.heroTitle}>{featured?.title}</Text>
+                  <Text style={styles.heroDesc} numberOfLines={2}>{featured?.description}</Text>
+                  
+                  <View style={styles.heroFooter}>
+                    <Pressable style={styles.heroBtn}>
+                      <Text style={styles.heroBtnText}>Hemen Oyna</Text>
+                    </Pressable>
+                    <View style={styles.heroMeta}>
+                      <Text style={styles.heroMetaText}>⚡ {featured?.difficulty}/5 Zorluk</Text>
+                      <Text style={styles.heroMetaText}>⏱️ {featured?.estimatedMinutes} dk</Text>
+                    </View>
+                  </View>
+               </View>
+               {/* Dekoratif Görsel Alanı (Sağ taraf) */}
+               <View style={styles.heroArtDecoration}>
+                  <Text style={{fontSize: 80}}>🧪</Text>
+               </View>
+            </LinearGradient>
+        </Pressable>
 
-        <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 120 }}>
-          <View style={styles.hero}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>Haftanın Oyunu</Text>
-              <Text style={styles.heroTitle}>{featured?.title}</Text>
-              <Text style={styles.heroDesc}>{featured?.description}</Text>
-              <View style={styles.heroTags}>
-                <Text style={styles.heroTag}>🎯 Streak bonus</Text>
-                <Text style={styles.heroTag}>⏱️ {featured?.estimatedMinutes} dk</Text>
+        {/* DERSLER (Subject Cards) */}
+        <View style={styles.sectionHeader}>
+           <Text style={styles.sectionTitle}>Keşfet</Text>
+           <Pressable><Text style={styles.seeAll}>Tümü</Text></Pressable>
+        </View>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll} contentContainerStyle={styles.horizontalContent}>
+          {SUBJECTS.map((item) => (
+            <Pressable 
+              key={item.subject} 
+              style={[styles.subjectCard, { backgroundColor: item.gradient[0] }]}
+              onPress={() => openSubject(item.subject)}
+            >
+              <LinearGradient colors={item.gradient} style={StyleSheet.absoluteFillObject} />
+              <View style={styles.subjectIconContainer}>
+                <Text style={styles.subjectEmoji}>{item.title === 'Kimya' ? '⚗️' : item.title === 'Fizik' ? '🍎' : '📐'}</Text>
               </View>
-              <Pressable style={styles.playBtn} onPress={() => openGame(featured.id)}>
-                <Text style={styles.playBtnText}>Hemen Oyna</Text>
-              </Pressable>
-            </View>
-            <View style={styles.heroArt} />
-          </View>
-
-          <Text style={styles.sectionTitle}>Dersler</Text>
-          <View style={styles.subjectRow}>
-            {SUBJECTS.map(item => (
-              <Pressable key={item.subject} style={[styles.subjectCard, { borderColor: item.color }]} onPress={() => openSubject(item.subject)}>
-                <Text style={styles.subjectIcon}>{item.tag.split(' ')[0]}</Text>
-                <Text style={styles.subjectTitle}>{item.title}</Text>
-                <Text style={styles.subjectTag}>{item.tag}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.sectionTitle}>Kimya Sevilenler</Text>
-          <View style={styles.grid}>
-            {chemistryGames.map(game => (
-              <Pressable key={game.id} style={styles.gameCard} onPress={() => openGame(game.id)}>
-                <View style={styles.gameBadge}><Text style={styles.gameBadgeText}>Kimya</Text></View>
-                <Text style={styles.gameTitle}>{game.title}</Text>
-                <Text style={styles.gameDesc}>{game.description}</Text>
-                <Text style={styles.gameMeta}>Lvl {game.difficulty} · ~{game.estimatedMinutes} dk</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.sectionTitle}>Fizik & Matematik</Text>
-          <View style={styles.grid}>
-            {[...physicsGames, ...mathGames].map(game => (
-              <Pressable key={game.id} style={styles.gameCard} onPress={() => openGame(game.id)}>
-                <View style={styles.gameBadge}><Text style={styles.gameBadgeText}>{game.subject === 'physics' ? 'Fizik' : 'Mat'}</Text></View>
-                <Text style={styles.gameTitle}>{game.title}</Text>
-                <Text style={styles.gameDesc}>{game.description}</Text>
-                <Text style={styles.gameMeta}>Lvl {game.difficulty} · ~{game.estimatedMinutes} dk</Text>
-              </Pressable>
-            ))}
-          </View>
+              <View>
+                <Text style={[styles.subjectTitle, { color: '#333' }]}>{item.title}</Text>
+                <Text style={styles.subjectSubtitle}>{item.subtitle}</Text>
+              </View>
+            </Pressable>
+          ))}
         </ScrollView>
-      </View>
 
-      <NowPlayingBar title="Atomic Drag Match" artist="STEM Beats" />
+        {/* OYUN LİSTELERİ (Grid Yapısı) */}
+        <Text style={styles.sectionTitle}>Sizin İçin Seçilenler</Text>
+        <View style={styles.gamesGrid}>
+          {[...chemistryGames, ...physicsGames].slice(0, 4).map((game, index) => (
+            <Pressable key={game.id} style={styles.gameCard} onPress={() => openGame(game.id)}>
+              <View style={[styles.gameImagePlaceholder, { backgroundColor: index % 2 === 0 ? '#EEF2FF' : '#ECFDF5' }]}>
+                 <Text style={{fontSize: 32}}>{index % 2 === 0 ? '🧬' : '⚡'}</Text>
+              </View>
+              <View style={styles.gameContent}>
+                <View style={styles.gameTagRow}>
+                   <Text style={[styles.gameTag, { color: COLORS.primary }]}>{game.subject === 'chemistry' ? 'Kimya' : 'Fizik'}</Text>
+                   <Text style={styles.gameDifficulty}>Lvl {game.difficulty}</Text>
+                </View>
+                <Text style={styles.gameTitle} numberOfLines={1}>{game.title}</Text>
+                <Text style={styles.gameDesc} numberOfLines={2}>{game.description}</Text>
+              </View>
+            </Pressable>
+          ))}
+        </View>
+
+      </ScrollView>
+
+      {/* Alt Navigasyon veya Sidebar yerine modern tab bar efekti eklenebilir, 
+          şimdilik NowPlayingBar'ı altta tutuyoruz */}
+      <NowPlayingBar title="Learning Streak: 5 Gün!" artist="Harika gidiyorsun 🔥" />
     </View>
   );
 };
@@ -125,215 +162,300 @@ export default HomeScreen;
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: THEME.colors.background
+    backgroundColor: COLORS.bg,
   },
-  backgroundGrid: {
-    ...StyleSheet.absoluteFillObject,
+  header: {
+    paddingTop: Platform.OS === 'ios' ? 60 : 40,
+    paddingHorizontal: 20,
+    paddingBottom: 15,
+    backgroundColor: COLORS.bg,
+    zIndex: 10,
+  },
+  headerTop: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    opacity: 0.12,
-    paddingTop: 24,
-    paddingHorizontal: 8
-  },
-  bgSquare: {
-    width: '20%',
-    aspectRatio: 1,
-    borderWidth: 1,
-    borderColor: '#1f2937',
-    borderRadius: 12,
-    margin: 4
-  },
-  topBar: {
-    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 10,
-    gap: 12
+    marginBottom: 16,
   },
   logo: {
-    color: THEME.colors.textLight,
-    fontSize: 20,
-    fontWeight: '800'
+    fontSize: 26,
+    fontWeight: '900',
+    color: COLORS.text,
+    letterSpacing: -0.5,
   },
-  search: {
-    flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)'
-  },
-  searchInput: {
-    height: 42,
-    color: THEME.colors.textLight
-  },
-  topActions: {
+  headerActions: {
     flexDirection: 'row',
-    gap: 8
+    alignItems: 'center',
+    gap: 12,
   },
   iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)'
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 10,
+    elevation: 2,
   },
-  iconTxt: {
-    color: THEME.colors.textLight
+  iconTxt: { fontSize: 18 },
+  avatarBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: COLORS.surface,
   },
-  mainRow: {
+  avatarTxt: { fontSize: 20 },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.surface,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    height: 50,
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  searchIcon: {
+    marginRight: 10,
+    fontSize: 16,
+    opacity: 0.5,
+  },
+  searchInput: {
     flex: 1,
-    flexDirection: 'row'
+    fontSize: 15,
+    fontWeight: '500',
+    color: COLORS.text,
+    height: '100%',
   },
   content: {
     flex: 1,
-    paddingHorizontal: 12
   },
-  hero: {
-    backgroundColor: THEME.colors.card,
+  
+  // HERO STYLES
+  heroContainer: {
+    marginHorizontal: 20,
+    marginBottom: 24,
     borderRadius: 24,
-    padding: 16,
-    marginBottom: 16,
-    flexDirection: 'row',
+    height: 220,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(125,211,252,0.25)',
-    shadowColor: THEME.shadow.color,
-    shadowOpacity: THEME.shadow.opacity,
-    shadowRadius: THEME.shadow.radius,
-    shadowOffset: THEME.shadow.offset
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
   },
-  eyebrow: {
-    color: THEME.colors.muted,
-    fontWeight: '700'
+  heroBackground: {
+    flex: 1,
+    flexDirection: 'row',
+    padding: 20,
+    position: 'relative',
+  },
+  heroOverlay: {
+    flex: 1,
+    zIndex: 2,
+    justifyContent: 'center',
+  },
+  heroBadge: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    alignSelf: 'flex-start',
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  heroBadgeText: {
+    color: '#FFF',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
   heroTitle: {
-    fontSize: 24,
+    color: '#FFF',
+    fontSize: 26,
     fontWeight: '900',
-    color: THEME.colors.text,
-    marginTop: 4
+    marginBottom: 6,
+    lineHeight: 30,
+    textShadowColor: 'rgba(0,0,0,0.3)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   heroDesc: {
-    color: THEME.colors.muted,
-    marginTop: 6
+    color: 'rgba(255,255,255,0.9)',
+    fontSize: 14,
+    marginBottom: 16,
+    maxWidth: '85%',
+    lineHeight: 20,
   },
-  heroTags: {
+  heroFooter: {
     flexDirection: 'row',
-    gap: 8,
-    marginTop: 10
+    alignItems: 'center',
+    gap: 15,
   },
-  heroTag: {
-    backgroundColor: THEME.colors.cardAlt,
-    color: THEME.colors.text,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+  heroBtn: {
+    backgroundColor: '#FFF',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    fontWeight: '700'
   },
-  playBtn: {
-    marginTop: 12,
-    backgroundColor: THEME.colors.primary,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    alignItems: 'center'
+  heroBtnText: {
+    color: COLORS.primary,
+    fontWeight: '800',
+    fontSize: 13,
   },
-  playBtnText: {
-    color: '#0b1220',
-    fontWeight: '800'
+  heroMeta: {
+    flexDirection: 'row',
+    gap: 10,
   },
-  heroArt: {
-    width: 120,
-    height: 120,
-    backgroundColor: THEME.colors.accentSoft,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: THEME.colors.accent,
-    marginLeft: 12
+  heroMetaText: {
+    color: 'rgba(255,255,255,0.8)',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  heroArtDecoration: {
+    position: 'absolute',
+    right: -20,
+    bottom: -20,
+    width: 140,
+    height: 140,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderRadius: 70,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+  },
+
+  // SECTION STYLES
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    marginBottom: 12,
   },
   sectionTitle: {
-    color: THEME.colors.text,
     fontSize: 18,
     fontWeight: '800',
-    marginVertical: 10,
-    marginLeft: 4
+    color: COLORS.text,
+    marginLeft: 20, // Grid başlığı için
+    marginBottom: 12,
   },
-  subjectRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 8
+  seeAll: {
+    color: COLORS.primary,
+    fontWeight: '600',
+    fontSize: 13,
+  },
+
+  // HORIZONTAL SCROLL
+  horizontalScroll: {
+    marginBottom: 24,
+  },
+  horizontalContent: {
+    paddingHorizontal: 20,
+    gap: 12,
   },
   subjectCard: {
-    flex: 1,
-    backgroundColor: THEME.colors.cardAlt,
-    borderRadius: 16,
-    padding: 12,
-    borderWidth: 1
+    width: 140,
+    height: 160,
+    borderRadius: 20,
+    padding: 16,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 10,
+    elevation: 3,
   },
-  subjectIcon: {
+  subjectIconContainer: {
+    width: 44,
+    height: 44,
+    backgroundColor: 'rgba(255,255,255,0.6)',
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  subjectEmoji: {
     fontSize: 22,
-    marginBottom: 6
   },
   subjectTitle: {
-    color: THEME.colors.text,
+    fontSize: 16,
     fontWeight: '800',
-    fontSize: 16
+    marginBottom: 2,
   },
-  subjectTag: {
-    color: THEME.colors.muted,
-    marginTop: 4
+  subjectSubtitle: {
+    fontSize: 11,
+    color: 'rgba(0,0,0,0.5)',
+    fontWeight: '500',
   },
-  grid: {
+
+  // GAMES GRID
+  gamesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 12
+    paddingHorizontal: 20,
+    justifyContent: 'space-between',
+    gap: 15, // Dikey boşluk
   },
   gameCard: {
-    width: '48%',
-    backgroundColor: THEME.colors.card,
-    borderRadius: 16,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.07)',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4
+    width: (width - 55) / 2, // 2 kolonlu yapı
+    backgroundColor: COLORS.surface,
+    borderRadius: 20,
+    padding: 10,
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 1,
+    shadowRadius: 15,
+    elevation: 4,
+    marginBottom: 15,
   },
-  gameBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
-    backgroundColor: 'rgba(125,211,252,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(125,211,252,0.5)',
-    marginBottom: 8
+  gameImagePlaceholder: {
+    width: '100%',
+    aspectRatio: 1.4,
+    borderRadius: 14,
+    marginBottom: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  gameBadgeText: {
-    color: THEME.colors.primary,
-    fontWeight: '700'
+  gameContent: {
+    paddingHorizontal: 4,
+    paddingBottom: 4,
+  },
+  gameTagRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  gameTag: {
+    fontSize: 10,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+  },
+  gameDifficulty: {
+    fontSize: 10,
+    color: COLORS.textSoft,
   },
   gameTitle: {
-    color: THEME.colors.text,
-    fontWeight: '800',
-    fontSize: 16
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.text,
+    marginBottom: 4,
   },
   gameDesc: {
-    color: THEME.colors.muted,
-    marginTop: 4
-  },
-  gameMeta: {
-    color: THEME.colors.muted,
-    marginTop: 8,
-    fontWeight: '700'
+    fontSize: 11,
+    color: COLORS.textSoft,
+    lineHeight: 16,
   }
 });
